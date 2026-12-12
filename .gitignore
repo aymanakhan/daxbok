@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / front end
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local databases
+*.db
+*.sqlite3
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Personal learning notes (not part of the project)
+LEARNING.md
