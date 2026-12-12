@@ -37,3 +37,7 @@ Setup instructions will be added as the code lands.
 ## Screenshots
 
 Coming soon.
+
+## License
+
+[MIT](LICENSE)
