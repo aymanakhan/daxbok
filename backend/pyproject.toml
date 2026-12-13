@@ -1,0 +1,19 @@
+[project]
+name = "daxbok"
+version = "0.1.0"
+description = "Flashcards that beat the forgetting curve."
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["daxbok"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
