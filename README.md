@@ -5,7 +5,7 @@
 daxbok is a flashcard app that schedules each card for review right before you would forget it.
 Cards you know well come back less and less often; cards you struggle with come back soon.
 
-> **Status:** just started. The scheduling engine is next.
+> **Status:** in progress. The Card model is built and tested; the SM-2 scheduler is next.
 
 ## Why "daxbok"?
 
@@ -32,7 +32,25 @@ Spaced repetition apps like this one are built on those two findings.
 
 ## Run it locally
 
-Setup instructions will be added as the code lands.
+Requires Python 3.12 or newer.
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # macOS / Linux
+pip install -e ".[dev]"
+pytest                          # run the test suite
+```
+
+## Project structure
+
+```
+backend/
+  pyproject.toml     project settings and dependencies
+  daxbok/card.py     the Card model and its scheduling state
+  tests/             pytest tests
+```
 
 ## Screenshots
 
