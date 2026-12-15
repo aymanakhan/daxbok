@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import pytest
 
 from daxbok.card import Card
-from daxbok.scheduler import review
+from daxbok.scheduler import MIN_EASE, new_ease, review, round_half_up
 
 TODAY = date(2026, 12, 14)
 
@@ -65,3 +65,36 @@ def test_worked_example_from_the_learning_guide():
         assert (card.repetitions, card.interval_days) == (repetitions, interval)
         assert card.ease == pytest.approx(ease)
         day = card.due
+
+
+@pytest.mark.parametrize(
+    "grade, change",
+    [(5, +0.10), (4, 0.00), (3, -0.14), (2, -0.32), (1, -0.54), (0, -0.80)],
+)
+def test_each_grade_changes_the_ease_by_the_sm2_amount(grade, change):
+    assert new_ease(2.5, grade) == pytest.approx(2.5 + change)
+
+
+def test_ease_never_drops_below_the_minimum():
+    card = Card("Q", "A", ease=MIN_EASE)
+
+    assert review(card, grade=0, today=TODAY).ease == MIN_EASE
+
+
+def test_halves_round_up_unlike_pythons_round():
+    assert round(12.5) == 12  # Python rounds halves to the nearest even number
+    assert round_half_up(12.5) == 13
+    assert round_half_up(15.6) == 16
+    assert round_half_up(15.4) == 15
+
+
+def test_gap_of_exactly_half_a_day_rounds_up():
+    card = Card("Q", "A", ease=2.5, repetitions=2, interval_days=5)
+
+    assert review(card, grade=4, today=TODAY).interval_days == 13  # 5 * 2.5 = 12.5
+
+
+@pytest.mark.parametrize("grade", [-1, 6, 2.5, "4", None, True])
+def test_review_rejects_grades_that_are_not_whole_numbers_0_to_5(grade):
+    with pytest.raises(ValueError):
+        review(Card("Q", "A"), grade, TODAY)
