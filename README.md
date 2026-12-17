@@ -5,7 +5,7 @@
 daxbok is a flashcard app that schedules each card for review right before you would forget it.
 Cards you know well come back less and less often; cards you struggle with come back soon.
 
-> **Status:** in progress. The SM-2 scheduling engine is built and tested; the due-card queue is next.
+> **Status:** in progress. The SM-2 scheduling engine and the daily study queue are built and tested; decks and CSV import are next.
 
 ## Why "daxbok"?
 
@@ -43,6 +43,10 @@ whole days with halves rounding up. The scheduler is a pure function: it takes a
 and today's date and returns a new card, which keeps it easy to test and to swap for another
 algorithm later.
 
+Each day's study queue puts cards you're due to review first, most overdue first, since those are
+the ones you're closest to forgetting. New cards come after, at most 20 a day, so importing a big
+deck doesn't flood a single day.
+
 ## Tech stack
 
 - **Back end:** Python, FastAPI, SQLModel, pytest
@@ -70,6 +74,7 @@ backend/
   pyproject.toml     project settings and dependencies
   daxbok/card.py     the Card model and its scheduling state
   daxbok/scheduler.py  SM-2: turns a grade into the next review date
+  daxbok/queue.py    picks which cards to study today
   tests/             pytest tests
 ```
 
