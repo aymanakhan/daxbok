@@ -5,7 +5,8 @@
 daxbok is a flashcard app that schedules each card for review right before you would forget it.
 Cards you know well come back less and less often; cards you struggle with come back soon.
 
-> **Status:** in progress. The SM-2 scheduling engine and the daily study queue are built and tested; decks and CSV import are next.
+> **Status:** in progress. The SM-2 scheduling engine, the daily study queue, decks and CSV import/export are built and
+> tested; studying from the terminal is next.
 
 ## Why "daxbok"?
 
@@ -47,6 +48,22 @@ Each day's study queue puts cards you're due to review first, most overdue first
 the ones you're closest to forgetting. New cards come after, at most 20 a day, so importing a big
 deck doesn't flood a single day.
 
+## CSV format
+
+Cards can be imported from and exported to CSV, so you can write them in any spreadsheet.
+The first row names the columns. Only `front` and `back` are required:
+
+```csv
+front,back
+hola,hello
+"Capital of France, in French",Paris
+```
+
+Put quotes around text that contains commas or line breaks. Exports also include each card's
+scheduling state (`ease`, `repetitions`, `interval_days`, `due`), so a deck can be saved and
+loaded again without losing progress. A bad row stops the import with its line number, like
+`Line 3: A card needs a back (the answer)`.
+
 ## Tech stack
 
 - **Back end:** Python, FastAPI, SQLModel, pytest
@@ -75,6 +92,8 @@ backend/
   daxbok/card.py     the Card model and its scheduling state
   daxbok/scheduler.py  SM-2: turns a grade into the next review date
   daxbok/queue.py    picks which cards to study today
+  daxbok/deck.py     a named group of cards
+  daxbok/csv_io.py   CSV import and export
   tests/             pytest tests
 ```
 
