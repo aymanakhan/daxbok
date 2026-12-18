@@ -5,8 +5,8 @@
 daxbok is a flashcard app that schedules each card for review right before you would forget it.
 Cards you know well come back less and less often; cards you struggle with come back soon.
 
-> **Status:** in progress. The SM-2 scheduling engine, the daily study queue, decks and CSV import/export are built and
-> tested; studying from the terminal is next.
+> **Status:** in progress. Week 1 is done: the SM-2 scheduling engine, the daily study queue, CSV decks and a terminal
+> study mode are built and tested. The web API is next.
 
 ## Why "daxbok"?
 
@@ -18,6 +18,7 @@ Spaced repetition apps like this one are built on those two findings.
 ## Features
 
 - [x] Review scheduling with the SM-2 spaced repetition algorithm
+- [x] Study a CSV deck from the terminal
 - [ ] Decks and cards, with CSV import and export
 - [ ] A study screen with keyboard shortcuts
 - [ ] Stats: reviews per day, study streak and estimated retention
@@ -84,6 +85,19 @@ pip install -e ".[dev]"
 pytest                          # run the test suite
 ```
 
+### Study from the terminal
+
+Copy the example deck (studying saves your progress into the file), then study it:
+
+```bash
+copy ..\examples\spanish.csv my-deck.csv      # macOS / Linux: cp ../examples/spanish.csv my-deck.csv
+python -m daxbok my-deck.csv
+```
+
+Each card shows its front; press Enter to see the back, then grade yourself from 0 to 5.
+Progress is saved after every answer, so you can stop any time with `q` or Ctrl+C.
+Run it again tomorrow and only the cards that are due come back.
+
 ## Project structure
 
 ```
@@ -94,7 +108,10 @@ backend/
   daxbok/queue.py    picks which cards to study today
   daxbok/deck.py     a named group of cards
   daxbok/csv_io.py   CSV import and export
+  daxbok/cli.py      terminal study mode (python -m daxbok)
   tests/             pytest tests
+examples/
+  spanish.csv        a small deck to try
 ```
 
 ## Screenshots
