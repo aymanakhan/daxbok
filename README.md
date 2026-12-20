@@ -6,7 +6,7 @@ daxbok is a flashcard app that schedules each card for review right before you w
 Cards you know well come back less and less often; cards you struggle with come back soon.
 
 > **Status:** in progress. Week 1 is done: the SM-2 scheduling engine, the daily study queue, CSV decks and a terminal
-> study mode are built and tested. The web API is next.
+> study mode are built and tested. Week 2, the web API, has started; the database is next.
 
 ## Why "daxbok"?
 
@@ -98,6 +98,16 @@ Each card shows its front; press Enter to see the back, then grade yourself from
 Progress is saved after every answer, so you can stop any time with `q` or Ctrl+C.
 Run it again tomorrow and only the cards that are due come back.
 
+### Run the API
+
+```bash
+fastapi dev daxbok/api.py
+```
+
+Then open http://127.0.0.1:8000/docs to try the endpoints in your browser. For now there are two:
+`GET /health`, and `POST /review`, which takes a card, a grade and today's date and returns the
+card with its next review date (nothing is saved yet).
+
 ## Project structure
 
 ```
@@ -109,6 +119,7 @@ backend/
   daxbok/deck.py     a named group of cards
   daxbok/csv_io.py   CSV import and export
   daxbok/cli.py      terminal study mode (python -m daxbok)
+  daxbok/api.py      the FastAPI web API
   tests/             pytest tests
 examples/
   spanish.csv        a small deck to try
