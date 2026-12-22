@@ -6,8 +6,8 @@ daxbok is a flashcard app that schedules each card for review right before you w
 Cards you know well come back less and less often; cards you struggle with come back soon.
 
 > **Status:** in progress. Week 1 is done: the SM-2 scheduling engine, the daily study queue, CSV decks and a terminal
-> study mode are built and tested. Week 2 is under way: the web API and the database
-> tables are in place, and the deck and card endpoints are next.
+> study mode are built and tested. Week 2 is under way: the web API can create,
+> edit and delete decks and cards, and studying them over the API is next.
 
 ## Why "daxbok"?
 
@@ -117,9 +117,23 @@ Run it again tomorrow and only the cards that are due come back.
 fastapi dev daxbok/api.py
 ```
 
-Then open http://127.0.0.1:8000/docs to try the endpoints in your browser. For now there are two:
-`GET /health`, and `POST /review`, which takes a card, a grade and today's date and returns the
-card with its next review date (nothing is saved yet).
+Then open http://127.0.0.1:8000/docs to try the endpoints in your browser:
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /decks` | List decks |
+| `POST /decks` | Create a deck: `{"name": "Spanish"}` |
+| `GET /decks/{id}` | Get one deck |
+| `PATCH /decks/{id}` | Rename a deck |
+| `DELETE /decks/{id}` | Delete a deck, its cards and their reviews |
+| `GET /decks/{id}/cards` | List a deck's cards |
+| `POST /decks/{id}/cards` | Add a card: `{"front": "hola", "back": "hello"}` |
+| `PATCH /cards/{id}` | Edit a card's front, back or both, keeping its schedule |
+| `DELETE /cards/{id}` | Delete a card and its reviews |
+| `POST /review` | Grade a card sent in the request (nothing is saved yet) |
+| `GET /health` | Check that the server is up |
+
+A missing deck or card is a 404, and a blank name or card side is a 422.
 
 The first start creates an SQLite database, `daxbok.db`, in the folder you run it from. It's
 ignored by git, and deleting it gives you a fresh start.
@@ -136,8 +150,11 @@ backend/
   daxbok/csv_io.py   CSV import and export
   daxbok/cli.py      terminal study mode (python -m daxbok)
   daxbok/api.py      the FastAPI web API
+  daxbok/deck_routes.py  endpoints for decks
+  daxbok/card_routes.py  endpoints for cards
+  daxbok/schemas.py  the JSON the deck and card endpoints take and return
   daxbok/tables.py   the database tables: decks, cards, reviews
-  daxbok/database.py connects to the database and creates the tables
+  daxbok/database.py connects to the database, creates the tables, opens sessions
   tests/             pytest tests
 examples/
   spanish.csv        a small deck to try
