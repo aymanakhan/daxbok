@@ -6,7 +6,8 @@ daxbok is a flashcard app that schedules each card for review right before you w
 Cards you know well come back less and less often; cards you struggle with come back soon.
 
 > **Status:** in progress. Week 1 is done: the SM-2 scheduling engine, the daily study queue, CSV decks and a terminal
-> study mode are built and tested. Week 2, the web API, has started; the database is next.
+> study mode are built and tested. Week 2 is under way: the web API and the database
+> tables are in place, and the deck and card endpoints are next.
 
 ## Why "daxbok"?
 
@@ -65,6 +66,18 @@ scheduling state (`ease`, `repetitions`, `interval_days`, `due`), so a deck can 
 loaded again without losing progress. A bad row stops the import with its line number, like
 `Line 3: A card needs a back (the answer)`.
 
+## Database
+
+Three tables, defined with SQLModel in `backend/daxbok/tables.py`:
+
+- **decks**: a name.
+- **cards**: belongs to a deck. Holds the front, the back and the current scheduling state.
+- **reviews**: belongs to a card. One row per answer, with the grade and the date.
+
+A card's row says where it stands now; the review rows say how it got there. Keeping every review
+makes stats possible, and lets schedules be recalculated if the algorithm changes. Deleting a deck
+also deletes its cards and their reviews.
+
 ## Tech stack
 
 - **Back end:** Python, FastAPI, SQLModel, pytest
@@ -108,6 +121,9 @@ Then open http://127.0.0.1:8000/docs to try the endpoints in your browser. For n
 `GET /health`, and `POST /review`, which takes a card, a grade and today's date and returns the
 card with its next review date (nothing is saved yet).
 
+The first start creates an SQLite database, `daxbok.db`, in the folder you run it from. It's
+ignored by git, and deleting it gives you a fresh start.
+
 ## Project structure
 
 ```
@@ -120,6 +136,8 @@ backend/
   daxbok/csv_io.py   CSV import and export
   daxbok/cli.py      terminal study mode (python -m daxbok)
   daxbok/api.py      the FastAPI web API
+  daxbok/tables.py   the database tables: decks, cards, reviews
+  daxbok/database.py connects to the database and creates the tables
   tests/             pytest tests
 examples/
   spanish.csv        a small deck to try
