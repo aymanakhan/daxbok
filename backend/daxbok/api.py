@@ -1,5 +1,7 @@
 """The daxbok web API. Run it with: fastapi dev daxbok/api.py"""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import date
 
@@ -7,9 +9,21 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from daxbok.card import STARTING_EASE, Card
+from daxbok.database import create_tables, make_engine
 from daxbok.scheduler import MIN_EASE, review
 
-app = FastAPI(title="daxbok", summary="Flashcards that beat the forgetting curve.")
+engine = make_engine()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Code before the yield runs once when the server starts, code after it when it stops."""
+    create_tables(engine)
+    yield
+    engine.dispose()
+
+
+app = FastAPI(title="daxbok", summary="Flashcards that beat the forgetting curve.", lifespan=lifespan)
 
 
 class CardData(BaseModel):

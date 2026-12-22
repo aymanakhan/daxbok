@@ -1,9 +1,12 @@
 from datetime import date
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
+from daxbok import api
 from daxbok.card import Card
 from daxbok.database import create_tables, make_engine
 from daxbok.scheduler import review
@@ -103,3 +106,11 @@ def test_creating_tables_again_keeps_the_data(engine, session, deck):
     create_tables(engine)
 
     assert session.exec(select(DeckRow.name)).all() == ["Spanish"]
+
+
+def test_starting_the_server_creates_the_tables(tmp_path, monkeypatch):
+    empty = make_engine(f"sqlite:///{tmp_path / 'server.db'}")
+    monkeypatch.setattr(api, "engine", empty)
+
+    with TestClient(api.app):  # "with" runs the startup and shutdown code too
+        assert inspect(empty).get_table_names() == ["cards", "decks", "reviews"]
