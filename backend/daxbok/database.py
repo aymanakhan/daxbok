@@ -1,9 +1,11 @@
 """Connects to the database and creates its tables."""
 
-from typing import Any
+from collections.abc import Iterator
+from typing import Annotated, Any
 
+from fastapi import Depends
 from sqlalchemy import Engine, event
-from sqlmodel import SQLModel, create_engine
+from sqlmodel import Session, SQLModel, create_engine
 
 from daxbok import tables  # noqa: F401  (importing it registers the tables with SQLModel)
 
@@ -25,3 +27,15 @@ def turn_on_foreign_keys(connection: Any, _record: Any) -> None:
 def create_tables(engine: Engine) -> None:
     """Create any tables that don't exist yet. Existing tables and their data are left alone."""
     SQLModel.metadata.create_all(engine)
+
+
+engine = make_engine()  # the one the server uses; tests make their own
+
+
+def get_session() -> Iterator[Session]:
+    """Open a session for one request, and close it when the request is done."""
+    with Session(engine) as session:
+        yield session
+
+
+SessionDep = Annotated[Session, Depends(get_session)]  # an endpoint parameter that FastAPI fills in

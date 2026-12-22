@@ -9,10 +9,9 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from daxbok.card import STARTING_EASE, Card
-from daxbok.database import create_tables, make_engine
+from daxbok.database import create_tables, engine
+from daxbok.deck_routes import router as deck_router
 from daxbok.scheduler import MIN_EASE, review
-
-engine = make_engine()
 
 
 @asynccontextmanager
@@ -24,6 +23,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="daxbok", summary="Flashcards that beat the forgetting curve.", lifespan=lifespan)
+app.include_router(deck_router)
 
 
 class CardData(BaseModel):

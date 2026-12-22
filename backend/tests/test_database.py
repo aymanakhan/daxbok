@@ -16,15 +16,6 @@ TODAY = date(2026, 12, 21)
 
 
 @pytest.fixture
-def engine(tmp_path):
-    """A new, empty database file for each test."""
-    engine = make_engine(f"sqlite:///{tmp_path / 'test.db'}")
-    create_tables(engine)
-    yield engine
-    engine.dispose()  # close the file
-
-
-@pytest.fixture
 def session(engine):
     with Session(engine) as session:
         yield session
