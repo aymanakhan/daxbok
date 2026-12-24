@@ -6,8 +6,8 @@ daxbok is a flashcard app that schedules each card for review right before you w
 Cards you know well come back less and less often; cards you struggle with come back soon.
 
 > **Status:** in progress. Week 1 is done: the SM-2 scheduling engine, the daily study queue, CSV decks and a terminal
-> study mode are built and tested. Week 2 is under way: the web API can manage
-> decks and cards and run a study session, and a stats endpoint is next.
+> study mode are built and tested. Week 2 is done too: the web API can manage
+> decks and cards, run a study session and report stats. The React front end is next.
 
 ## Why "daxbok"?
 
@@ -132,6 +132,7 @@ Then open http://127.0.0.1:8000/docs to try the endpoints in your browser:
 | `DELETE /cards/{id}` | Delete a card and its reviews |
 | `GET /decks/{id}/due?today=2026-12-23` | Today's study queue |
 | `POST /cards/{id}/review` | Grade a card: `{"grade": 4, "today": "2026-12-23"}` |
+| `GET /stats?today=2026-12-23` | Reviews per day, study streak and percent correct, across all decks |
 | `GET /health` | Check that the server is up |
 
 A missing deck or card is a 404, and a blank name or card side is a 422.
@@ -140,6 +141,23 @@ Grading a card that isn't due yet is a 409, so a double click can't count twice.
 `today` is your own date, because the server may be in another time zone. Grading saves the card's
 new schedule and a review row together, or neither if something fails. New cards you've already
 studied today count toward the 20-a-day limit.
+
+Stats look like this (grades 3 to 5 count as correct):
+
+```json
+{
+  "total_reviews": 3,
+  "percent_correct": 67,
+  "streak": 2,
+  "days": [
+    {"day": "2026-12-22", "reviews": 1, "correct": 1},
+    {"day": "2026-12-23", "reviews": 2, "correct": 1}
+  ]
+}
+```
+
+The streak counts days in a row with at least one review. If you haven't studied yet today, a streak
+that reached yesterday still counts. Deleting a card or deck also removes its reviews from the stats.
 
 The first start creates an SQLite database, `daxbok.db`, in the folder you run it from. It's
 ignored by git, and deleting it gives you a fresh start.
@@ -159,6 +177,8 @@ backend/
   daxbok/deck_routes.py  endpoints for decks
   daxbok/card_routes.py  endpoints for cards
   daxbok/study_routes.py  endpoints for the study queue and grading
+  daxbok/stats.py    works out the study streak and percent correct
+  daxbok/stats_routes.py  endpoint for stats
   daxbok/schemas.py  the JSON the endpoints take and return
   daxbok/tables.py   the database tables: decks, cards, reviews
   daxbok/database.py connects to the database, creates the tables, opens sessions
