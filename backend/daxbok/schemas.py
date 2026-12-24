@@ -54,3 +54,16 @@ class CardOut(BaseModel):
 class ReviewIn(BaseModel):
     grade: int = Field(ge=0, le=5, strict=True)  # strict: "4" or true is an error, not 4 or 1
     today: date  # the user's own date, which can differ from the server's
+
+
+class DayStats(BaseModel):
+    day: date
+    reviews: int
+    correct: int  # answers graded 3 or higher
+
+
+class StatsOut(BaseModel):
+    total_reviews: int
+    percent_correct: int | None  # null until there's a review
+    streak: int  # days in a row
+    days: list[DayStats]  # oldest first; days without a review are left out

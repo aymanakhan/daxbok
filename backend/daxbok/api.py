@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from daxbok.card_routes import router as card_router
 from daxbok.database import create_tables, engine
 from daxbok.deck_routes import router as deck_router
+from daxbok.stats_routes import router as stats_router
 from daxbok.study_routes import router as study_router
 
 
@@ -23,6 +24,7 @@ app = FastAPI(title="daxbok", summary="Flashcards that beat the forgetting curve
 app.include_router(deck_router)
 app.include_router(card_router)
 app.include_router(study_router)
+app.include_router(stats_router)
 
 
 @app.get("/health")
