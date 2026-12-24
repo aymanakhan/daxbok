@@ -6,8 +6,8 @@ daxbok is a flashcard app that schedules each card for review right before you w
 Cards you know well come back less and less often; cards you struggle with come back soon.
 
 > **Status:** in progress. Week 1 is done: the SM-2 scheduling engine, the daily study queue, CSV decks and a terminal
-> study mode are built and tested. Week 2 is under way: the web API can create,
-> edit and delete decks and cards, and studying them over the API is next.
+> study mode are built and tested. Week 2 is under way: the web API can manage
+> decks and cards and run a study session, and a stats endpoint is next.
 
 ## Why "daxbok"?
 
@@ -130,10 +130,16 @@ Then open http://127.0.0.1:8000/docs to try the endpoints in your browser:
 | `POST /decks/{id}/cards` | Add a card: `{"front": "hola", "back": "hello"}` |
 | `PATCH /cards/{id}` | Edit a card's front, back or both, keeping its schedule |
 | `DELETE /cards/{id}` | Delete a card and its reviews |
-| `POST /review` | Grade a card sent in the request (nothing is saved yet) |
+| `GET /decks/{id}/due?today=2026-12-23` | Today's study queue |
+| `POST /cards/{id}/review` | Grade a card: `{"grade": 4, "today": "2026-12-23"}` |
 | `GET /health` | Check that the server is up |
 
 A missing deck or card is a 404, and a blank name or card side is a 422.
+Grading a card that isn't due yet is a 409, so a double click can't count twice.
+
+`today` is your own date, because the server may be in another time zone. Grading saves the card's
+new schedule and a review row together, or neither if something fails. New cards you've already
+studied today count toward the 20-a-day limit.
 
 The first start creates an SQLite database, `daxbok.db`, in the folder you run it from. It's
 ignored by git, and deleting it gives you a fresh start.
@@ -152,7 +158,8 @@ backend/
   daxbok/api.py      the FastAPI web API
   daxbok/deck_routes.py  endpoints for decks
   daxbok/card_routes.py  endpoints for cards
-  daxbok/schemas.py  the JSON the deck and card endpoints take and return
+  daxbok/study_routes.py  endpoints for the study queue and grading
+  daxbok/schemas.py  the JSON the endpoints take and return
   daxbok/tables.py   the database tables: decks, cards, reviews
   daxbok/database.py connects to the database, creates the tables, opens sessions
   tests/             pytest tests
