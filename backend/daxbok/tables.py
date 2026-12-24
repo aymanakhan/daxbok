@@ -56,6 +56,13 @@ class CardRow(SQLModel, table=True):
             due=self.due,
         )
 
+    def update_schedule(self, card: Card) -> None:
+        """Copy the scheduling state from a card that was just reviewed."""
+        self.ease = card.ease
+        self.repetitions = card.repetitions
+        self.interval_days = card.interval_days
+        self.due = card.due
+
 
 class ReviewRow(SQLModel, table=True):
     """One answer to one card. Rows are only added, never changed, so this is the full history."""

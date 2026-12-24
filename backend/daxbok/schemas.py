@@ -1,9 +1,9 @@
-"""The JSON shapes the deck and card endpoints take in and send back."""
+"""The JSON shapes the endpoints take in and send back."""
 
 from datetime import date
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel
+from pydantic import AfterValidator, BaseModel, Field
 
 
 def not_blank(text: str) -> str:
@@ -49,3 +49,8 @@ class CardOut(BaseModel):
     repetitions: int
     interval_days: int
     due: date | None
+
+
+class ReviewIn(BaseModel):
+    grade: int = Field(ge=0, le=5, strict=True)  # strict: "4" or true is an error, not 4 or 1
+    today: date  # the user's own date, which can differ from the server's
