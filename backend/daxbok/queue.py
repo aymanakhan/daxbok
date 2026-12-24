@@ -1,13 +1,20 @@
 """Picks which cards to study today."""
 
+from collections.abc import Sequence
 from datetime import date
-
-from daxbok.card import Card
+from typing import Protocol
 
 DEFAULT_NEW_LIMIT = 20  # new cards per day, so a big import doesn't flood one day
 
 
-def due_cards(cards: list[Card], today: date, new_limit: int = DEFAULT_NEW_LIMIT) -> list[Card]:
+class HasDue(Protocol):
+    """Anything with a due date: a Card, or a card's row in the database."""
+
+    @property
+    def due(self) -> date | None: ...
+
+
+def due_cards[C: HasDue](cards: Sequence[C], today: date, new_limit: int = DEFAULT_NEW_LIMIT) -> list[C]:
     """Return today's study queue.
 
     Reviews come first, most overdue first: those are the cards you're
